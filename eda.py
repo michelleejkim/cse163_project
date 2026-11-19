@@ -13,25 +13,33 @@ import re
 ###EDA for Spells.csv 
 
 def load_spells(path: str) -> pd.DataFrame:
+    """
+    Reads the spell file adn treats unknown as missing values.
+    """
     spells = pd.read_csv(path, sep=';', na_values = ['Unknown'])
     return spells
 
 #How large is your dataset?
-def spells_size(spells: pd.DataFrame) -> None:
+def spells_size(spells: pd.DataFrame) -> tuple[int, int]:
     """
-    prints the number of rows and columns and the column names
+    Returns the number of rows and columns and the column names.
     """
-    rows, cols = spells.shape
-    print(f"Rows: {rows}, Columns: {cols}")
-    print(f"Columns: {list(spells.columns)}")
+    return spells.shape
 
 #Does your dataset have any missing data?
-def find_missing_spells(spells: pd.DataFrame) -> None:
+def find_missing_spells(spells: pd.DataFrame) -> pd.Series:
+    """
+    Returns the number of missing values in each column
+    """
     missing_per_column = spells.isnull().sum()
-    print(f"missing_per_column: {missing_per_column}")
+    return missing_per_column
 
 #What are the variables of interest for your research questions?
 def clean_spells(spells: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns the spells with incantation without missing values
+    and drops columns like name, effect and light. 
+    """
     clean_incantation = spells['Incantation'].notnull()
     spells = spells[clean_incantation]
     spells = spells.drop(columns= ['Name', 'Effect', 'Light'])
@@ -39,6 +47,10 @@ def clean_spells(spells: pd.DataFrame) -> pd.DataFrame:
 
 #Give a summary of each variable of interest.
 def type_summary(spells: pd.DataFrame) -> dict[str, int]:
+    """
+    Returns a dictionary counting each spell type.
+    Spells with more than one type is counted once for each type.
+    """
     counts = {}
     for types in spells['Type'].str.split(','):
         for type in types:
@@ -46,11 +58,13 @@ def type_summary(spells: pd.DataFrame) -> dict[str, int]:
             if type not in counts:
                 counts[type] = 0
             counts[type]+= 1
-    print(counts)
     return counts
 
 #Create at least 2 visualizations
 def bar_plot_type_counts(spells: pd.DataFrame) -> None:
+    """
+    Creates a bar plot of number of spells of each type.
+    """
     counts = type_summary(spells)
     counts_df = pd.DataFrame({'Type': list(counts.keys()),
                               'Count':list(counts.values())})
@@ -62,6 +76,10 @@ def bar_plot_type_counts(spells: pd.DataFrame) -> None:
     plt.close()
 
 def pie_plot_type_counts(spells: pd.DataFrame) -> None:
+    """
+    Creates a pie plot comparing the number of attack spells
+    and non-attack spells. 
+    """
     counts = type_summary(spells)
     attack_types = ['curse', 'hex', 'jinx', 'dark charm', 'dark arts']
     attack = 0
@@ -81,34 +99,49 @@ def pie_plot_type_counts(spells: pd.DataFrame) -> None:
     fig.savefig('pie_plot_type_counts.png', bbox_inches='tight')
     plt.close(fig)
 
-###EDA for Characcters.csv
+###EDA for Characters.csv
 def load_characters (path: str) -> pd.DataFrame:
+    """
+    Reads the characters file and treats unknown as missing values.
+    """
     characters = pd.read_csv(path, sep=';', na_values = ['Unknown'])
     return characters
 
 #How large is your dataset?
-def characters_size(characters: pd.DataFrame) -> None:
+def characters_size(characters: pd.DataFrame) -> tuple[int, int]:
     """
-    prints the number of rows and columns and the column names
+    Returns the number of rows and columns and the column names.
     """
-    rows, cols = characters.shape
-    print(f"Rows: {rows}, Columns: {cols}")
-    print(f"Columns: {list(characters.columns)}")
+    return characters.shape
+
 
 #Does your dataset have any missing data?
-def find_missing(characters: pd.DataFrame) -> None:
+def find_missing(characters: pd.DataFrame) -> pd.Series:
+    """
+    Returns the number of missing values in each column.
+    """
     missing_per_column = characters.isnull().sum()
-    print(f"missing_per_column: {missing_per_column}")
+    return missing_per_column
 
 #Clean the data
 def clean_characters(characters: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns the clean characters data with only name and house column.
+    """
     return characters[['Name', 'House']]
 
 def house_summary(characters: pd.DataFrame) -> pd.Series:
-    print(characters['House'].value_counts())
+    #print(characters['House'].value_counts())
+    """
+    Returns the character counts of each house.
+    """
     return characters['House'].value_counts()
 
 def bar_plot_house_counts(characters: pd.DataFrame) -> None:
+    """
+    Creates the bar plot with the number of characters in
+    each house.
+    """
     counts = house_summary(characters)
     counts_df = pd.DataFrame({'House': counts.index,
                               'Count': counts.values})
@@ -120,6 +153,10 @@ def bar_plot_house_counts(characters: pd.DataFrame) -> None:
     plt.close()
 
 def plot_shared_name(characters: pd.DataFrame) -> None:
+    """
+    Creates a bar plot with last names that are
+    shared more than once.
+    """
     name = characters['Name'].str.split()
     last_name = name.str[-1]
     counts = last_name.value_counts()
@@ -136,43 +173,68 @@ def plot_shared_name(characters: pd.DataFrame) -> None:
     
 ###EDA for harry_potter_books.csv
 def load_books(path: str) -> pd.DataFrame:
+    """
+    Reads the book file.
+    """
     books = pd.read_csv(path)
     return books
 
 def books_size(books: pd.DataFrame) -> None:
-    rows, cols = books.shape
-    print(f"Rows: {rows}, Columns: {cols}")
-    print(f"Columns: {list(books.columns)}")
+    """
+    Returns the number of rows and columns and the column names.
+    """
+    return books.shape
 
 def books_missing(books: pd.DataFrame) -> None:
-    print("Missing Values")
-    print(books.isnull().sum())
+    """
+    Returns the number of missing values in each column.
+    """
+    return books.isnull().sum()
 
 def combine_chapters(books: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns a table with one row per chapter, where all the paragraph in the same
+    chapter are joined into one text. Text are kept in the order they appear in the books.
+    """
     chapters = books.groupby(['book', 'chapter'], sort=False)['text'].apply(' '.join)
     chapters = chapters.reset_index()
     return chapters
 
 def chapters_per_book(chapters: pd.DataFrame) -> pd.Series:
+    """
+    Returns the number of chapters in each book
+    """
     return chapters['book'].value_counts()
 
 def clean_book(chapters: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns a copy of the chapters with the text cleaned for 
+    sentence splitting, removing the period after Mr, Mrs,
+    Dr so they are not treated as end of the sentence.
+    Replaces (') with space and replace
+    repeated spaces into one.
+    """
     text = chapters['text']
     text = text.str.replace('Mr.', 'Mr')
     text = text.str.replace('Mrs.', 'Mrs')
     text = text.str.replace('Dr.', 'Dr')
-    #text = text.str.replace("`", ' ')
-    text = text.str.replace("'", ' ')
-    text = text.str.split().str.join(' ')
+    text = text.str.replace("`", ' ')
+    chapters['text'] = text.str.split().str.join(' ')
     return chapters
 
 def split_sentences(chapters: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns a table with one row per sentence, with columns
+    book, chapter, sentence_num and sentence. Text is split
+    after (.,!,?) followed by a space and each sentence is
+    lowercased.
+    """
     rows = []
     for i in range(len(chapters)):
         book = chapters['book'].iloc[i]
         chapter = chapters['chapter'].iloc[i]
         text = chapters['text'].iloc[i]
-        parts = re.split(r'(?<=[.!?])\s+', text)
+        parts = re.split(r'(?<=[.!?])\s+', text) 
         for n in range(len(parts)):
             rows.append({'book': book, 'chapter': chapter, 'sentence_num': n, 'sentence': parts[n]})
         #print(sentences)
@@ -182,14 +244,23 @@ def split_sentences(chapters: pd.DataFrame) -> pd.DataFrame:
     return sentences
 
 def sentences_per_book(sentences: pd.DataFrame) -> pd.Series:
-    print(sentences.groupby('book')['sentence'].count())
+    """
+    Returns the number of sentences in each book
+    """
+    #print(sentences.groupby('book')['sentence'].count())
     return sentences.groupby('book')['sentence'].count()
 
 def add_word_num(sentences: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns the table with added number of words. 
+    """
     sentences['word_num'] = sentences['sentence'].str.split().str.len()
     return sentences
 
 def bar_plot_sentences_per_book(sentences: pd.DataFrame) -> None:
+    """
+    Creates a bar plot of number of sentences per book.
+    """
     counts = sentences_per_book(sentences)
     sentences_df = pd.DataFrame({'Book': counts.index,
                                 'Number of Lines': counts.values})
@@ -201,6 +272,9 @@ def bar_plot_sentences_per_book(sentences: pd.DataFrame) -> None:
     plt.close()
 
 def line_plot_avg_words(sentences: pd.DataFrame) -> None:
+    """
+    Creates a line plot comparing the average sentence length in each book.
+    """
     line_avg = sentences.groupby('book')['word_num'].mean()
     average_df = pd.DataFrame({'Book': line_avg.index.str.split(':').str[0],
                               'Average words': line_avg.values})
@@ -213,7 +287,7 @@ def line_plot_avg_words(sentences: pd.DataFrame) -> None:
     plt.close()
 
 
-### merged dataset for rq1
+### process of creating a merged dataset for rq1
 def words_only(sentence: str) -> str:
     """
     Replaces ,!?. with spaces and returns a sentence with repeated spaces removed.
@@ -228,6 +302,13 @@ nicknames = {'Ronald Weasley': 'Ron Weasley',
              'William Weasley': 'Bill Weasley'}
 
 def clean_names(characters: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns a copy of the characters with their names cleaned
+    for matching in the book text. It drops characters with no house,
+    characters in epilogue and removes anything in parantheses,
+    shortens each name to have
+    only its first and last name and replaces names with nicknames.
+    """
     chars = characters.copy()
     chars = chars[chars['House'].notna()]
     for name in epilogue_names: 
@@ -246,7 +327,7 @@ def clean_names(characters: pd.DataFrame) -> pd.DataFrame:
 
 def family_houses(characters: pd.DataFrame) -> pd.DataFrame:
     """
-    returns a table of shared last names where the characters are all in the same house.
+    Returns a table of shared last names where the characters are all in the same house.
     """
     shared_family = {}
     chars = characters.copy()
@@ -264,7 +345,7 @@ def family_houses(characters: pd.DataFrame) -> pd.DataFrame:
 def find_characters(sentences: pd.DataFrame, characters: pd.DataFrame,
                     families: pd.DataFrame) -> pd.DataFrame:
     """
-    Adds a 'characters' column to sentences where character appears.
+    Returns a table that adds a 'characters' column to sentences where character appears.
     """
     sentences = sentences.copy()
     sentences['character'] = ''
@@ -287,6 +368,9 @@ def find_characters(sentences: pd.DataFrame, characters: pd.DataFrame,
     return sentences
 
 def find_spell(sentences: pd.DataFrame, spells: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns a table that adds a 'spell' column to sentences where spell appears.
+    """
     sentences = sentences.copy()
     sentences['spell'] = ''
     incantations = list(spells['Incantation'].str.lower().str.strip())
@@ -301,6 +385,9 @@ def find_spell(sentences: pd.DataFrame, spells: pd.DataFrame) -> pd.DataFrame:
     return sentences
 
 def spell_character_events(sentences: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns a table that only keep rows that has data in both spell and character column.
+    """
     events = sentences[sentences['spell'] != '']
     events = events[events['character'] != '']
     events = events[events['character'].str.contains(',') == False]
@@ -309,12 +396,18 @@ def spell_character_events(sentences: pd.DataFrame) -> pd.DataFrame:
         
 def merge_house(events: pd.DataFrame, chars: pd.DataFrame,
              families: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns a merged table that adds the house column. 
+    """
     all_names = pd.concat([chars, families])
     merged_df = events.merge(all_names, left_on ='character', right_on = 'Name')
     merged_df = merged_df.drop(columns=['Name'])
     return merged_df
 
 def merge_type(events: pd.DataFrame, spells: pd.DataFrame) -> pd.DataFrame:
+    """
+    Returns a merged table that adds the type column. 
+    """
     spells['Incantation'] = spells['Incantation'].str.lower()
     merged_df = events.merge(spells, left_on='spell', right_on='Incantation')
     merged_df = merged_df.drop(columns=['Incantation'])
@@ -323,24 +416,39 @@ def merge_type(events: pd.DataFrame, spells: pd.DataFrame) -> pd.DataFrame:
 
 ### merge_house_df EDA
 def load_houses(path: str) -> pd.DataFrame:
+    """
+    Reads the merged_house_df file.
+    """
     houses = pd.read_csv(path)
     return houses
 
-def merge_house_size(house: pd.DataFrame) -> None:
-    rows, cols = house.shape
-    print(f"Rows: {rows}, Columns: {cols}")
-    print(f"Columns: {list(house.columns)}")
+def merge_house_size(house: pd.DataFrame) -> pd.Series:
+    """
+    Returns the number of rows and columns.
+    """
+    return house.shape
 
-def find_missing_col(house: pd.DataFrame) -> None:
+def find_missing_col(house: pd.DataFrame) -> pd.Series:
+    """
+    Returns the number of missing values in each column.
+    """
     missing_per_column = house.isnull().sum()
-    print(f"missing_per_column: {missing_per_column}")
+    return missing_per_column
 
 def find_summary_house(house: pd.DataFrame) -> None:
+    """
+    Returns the summary of counts in each column.
+    """
+    summary = {}
     for col in house.columns:
-        print(house[col].value_counts())
-        print()
+        summary[col] = house[col].value_counts()
+    return summary
 
 def bar_plot_spell_house(house: pd.DataFrame) -> None:
+    """
+    Creates a bar plot that counts and compares the number of
+    spell events by house.
+    """
     sns.countplot(data=house, x='House')
     plt.title("Number of spell events by house")
     plt.xlabel('House')
@@ -349,6 +457,11 @@ def bar_plot_spell_house(house: pd.DataFrame) -> None:
     plt.close()
 
 def bar_plot_top_char(house: pd.DataFrame) -> None:
+    """
+    Creates a bar plot of top 10 characters
+    with most spell events and it is color coded
+    by their house.
+    """
     top_names = house['character'].value_counts().head(10).index
     keep = []
     for name in house['character']:
@@ -365,25 +478,40 @@ def bar_plot_top_char(house: pd.DataFrame) -> None:
 
 ### merge_type_df EDA
 def load_types(path: str) -> pd.DataFrame:
+    """
+    Reads the merged_types_df file.
+    """
     types = pd.read_csv(path)
     return types
 
 def merge_types_size(type: pd.DataFrame) -> None:
-    rows, cols = type.shape
-    print(f"Rows: {rows}, Columns: {cols}")
-    print(f"Columns: {list(type.columns)}")
+    """
+    Returns the number of rows and columns.
+    """
+    return type.shape
 
 def find_missing_type(type: pd.DataFrame) -> None:
+    """
+    Returns the number of missing values in each column.
+    """
     missing_per_column = type.isnull().sum()
-    print(f"missing_per_column: {missing_per_column}")
+    return missing_per_column
 
 def find_summary_type(type: pd.DataFrame) -> None:
+    """
+    Returns the summary of counts in each column.
+    """
+    summary = {}
     for col in type.columns:
-        print(type[col].value_counts())
-        print()
+        summary[col] = type[col].value_counts()
+    return summary
 
 def plot_attack_counts(type: pd.DataFrame) -> None:
-    attack_types = ['Curse', 'Hex', 'Jinx', 'Transfiguration\xa0Jinx', 'Dark charm', 'Dark Arts']
+    """
+    Creates a grouped bar chart comparing number of attack
+    & non-attack spell events by each house.
+    """
+    attack_types = ['Curse', 'Hex', 'Jinx', 'Dark charm', 'Dark Arts']
     categories = []
     for spell_type in type['Type']:
         if spell_type.strip() in attack_types:
@@ -401,6 +529,10 @@ def plot_attack_counts(type: pd.DataFrame) -> None:
     plt.close()
 
 def bar_plot_events_book(type: pd.DataFrame) -> None:
+    """
+    Creates a bar plot comparing the counts of spell events
+    per book. 
+    """
     book_order = sorted(type['book'].unique())
     sns.countplot(data=type, y='book', order=book_order)
     plt.title('Spell events per book')
@@ -420,7 +552,7 @@ def bar_plot_events_book(type: pd.DataFrame) -> None:
 
 def main():
     spells = load_spells('files/Spells.csv')
-    spells_size(spells)
+    print(spells_size(spells))
     find_missing_spells(spells)
     spells_df = clean_spells(spells)
     type_summary(clean_spells(spells))
@@ -443,15 +575,12 @@ def main():
     print(chapters_per_book(chapters))
     chapters = clean_book(chapters)
     sentences = split_sentences(chapters)
-    print(sentences)
-    #print(len(sentences)) #sentences total
     sentences_per_book(sentences)
     bar_plot_sentences_per_book(sentences)
     words_and_sentences_df = add_word_num(sentences)
     line_plot_avg_words(words_and_sentences_df)
 
     clean_names_df = clean_names(characters)
-    print(clean_names_df)
     family_names_df = family_houses(clean_names_df)
     characters_df = find_characters(sentences, clean_names_df, family_names_df)
     spells_characters_df = find_spell(characters_df, spells_df)
