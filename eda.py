@@ -299,7 +299,8 @@ def words_only(sentence: str) -> str:
 epilogue_names = ["Albus Severus Potter", "James Sirius Potter" , "Rose Granger-Weasley"]
 nicknames = {'Ronald Weasley': 'Ron Weasley',
              'Ginevra Weasley': 'Ginny Weasley',
-             'William Weasley': 'Bill Weasley'}
+             'William Weasley': 'Bill Weasley',
+             'Tom Riddle': 'Voldemort'}
 
 def clean_names(characters: pd.DataFrame) -> pd.DataFrame:
     """
@@ -542,14 +543,6 @@ def bar_plot_events_book(type: pd.DataFrame) -> None:
     plt.close()
 
 
-
-
-
-
-
-
-
-
 def main():
     spells = load_spells('files/Spells.csv')
     print(spells_size(spells))
@@ -604,14 +597,6 @@ def main():
     find_summary_type(final_type_house)
     plot_attack_counts(final_type_house)
     bar_plot_events_book(final_type_house)
-
-    
-
-    
-
-
-
-
 
 
 if __name__ == '__main__':

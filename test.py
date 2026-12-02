@@ -257,14 +257,6 @@ def test_find_summary_type(type: pd.DataFrame) -> None:
     assert summary['Type']. to_dict() == {'Charm': 2, 'Healing Spell, Charm, Conjuration': 1}
 
 
-
-    
-
-    
-
-
-
-
 def main():
     spells_test = eda.load_spells(SPELL_TEST_FILE)
 
