@@ -17,5 +17,5 @@ To run the project's Python code files (in this order):
 - analysis.py: reads in "rq1_merge_df.csv", runs the analysis for RQ1-3 and saves all the visualizations.
 
 To run the test: 
-- eda_test.py: reads in small test files (spells_test.csv, characters_test.csv and books_test.csv) to test eda.py
+- test.py: reads in small test files (spells_test.csv, characters_test.csv and books_test.csv) to test eda.py
 - analysis_test.py: reads in small test file (test_file.csv) to test analysis.py
