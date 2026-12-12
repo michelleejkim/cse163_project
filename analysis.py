@@ -13,6 +13,8 @@ colors = {"Gryffindor": "#740001", "Ravenclaw": "#222F5B",
 
 def plot_house_spell_use(file: pd.DataFrame) -> None:
     """
+    Takes the file and plots a stacked bar chart of the percentage
+    of each spell type for each house.
     """
     counts = file.groupby(['House', 'Type']).size()
     totals = file.groupby('House').size()
@@ -26,6 +28,8 @@ def plot_house_spell_use(file: pd.DataFrame) -> None:
 
 def label_attack(file: pd.DataFrame) -> pd.DataFrame:
     """
+    Takes the file and returns a copy with a new "Attack Type" column
+    that labels each spell as attack or non-attack based on its type.
     """
     labels = []
     file = file.copy()
@@ -40,6 +44,8 @@ def label_attack(file: pd.DataFrame) -> pd.DataFrame:
 
 def plot_attack_share(file: pd.DataFrame) -> None:
     """
+    Takes the file and plots a chord diagram of the percentage of
+    attack and non-attack spells for each house.
     """
     counts = file.groupby(['House', 'Attack Type']).size()
     totals = file.groupby('House').size()
@@ -55,22 +61,46 @@ def plot_attack_share(file: pd.DataFrame) -> None:
 
 #RQ2
 def spell_counts(file: pd.DataFrame) -> pd.Series:
+    """
+    Takes the file and returns a series of how many times
+    each spell was cast in each book.
+    """
     return file.groupby(['book', 'spell']).size()
 
 def unique_spells(file: pd.DataFrame) -> pd.Series:
+    """
+    Takes the file and returns the number of different
+    spells cast in each book.
+    """
     return file.groupby('book')['spell'].nunique()
 
 def total_spells(file: pd.DataFrame) -> pd.Series:
+    """
+    Takes the file and returns the total number
+    of spells cast in each book.
+    """
     return file.groupby('book').size()
 
 def spell_proportions(file: pd.DataFrame) -> pd.Series:
+    """
+    Takes the file and returns each spells's share of
+    the total spells cast in its book from 0 to 1.
+    """
     return spell_counts(file) / total_spells(file)
 
 def entropy_score(file: pd.DataFrame) -> pd.Series:
+    """
+    Takes the file and returns the shannon entropy score
+    of the spells cast in each book.
+    """
     proportions = spell_proportions(file)
     return proportions.groupby('book').apply(entropy, base=2)
 
 def attack_share_by_book(file: pd.DataFrame) -> pd.Series:
+    """
+    Takes the file and returns the percentage of attack spells
+    cast in each book. 
+    """
     labeled = label_attack(file)
     attacks = labeled[labeled['Attack Type'] == 'Attack']
     attack_counts = attacks.groupby('book').size()
@@ -78,6 +108,9 @@ def attack_share_by_book(file: pd.DataFrame) -> pd.Series:
     return share.fillna(0)
 
 def book_summary(file: pd.DataFrame) -> pd.DataFrame:
+    """
+
+    """
     summary = pd.DataFrame({
         'Total Spells': total_spells(file),
         'Unique Spells': unique_spells(file),
@@ -173,13 +206,14 @@ def main():
     spell_counts(file)
     unique_spells(file)
     total_spells(file)
-    print(entropy_score(file))
-    print(book_summary(file))
+    entropy_score(file)
+    print(attack_share_by_book)
+    book_summary(file)
     plot_total_unique_spells(file)
     line_plot_entropy(file)
     plot_book_attack_chord(file)
-    print(top_char_variety(file))
-    print(spell_house_table(file))
+    top_char_variety(file)
+    spell_house_table(file)
     plot_top_chars(file)
     spell_house_heatmap(file)
 
