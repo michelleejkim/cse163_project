@@ -1,10 +1,17 @@
+"""
+Michelle Kim
+CSE 163 AA
+Test file for analysis.py.
+"""
+
 import pandas as pd
 import analysis
 
-TEST_FILE = 'test_file.csv'
+TEST_FILE = 'files/test_file.csv'
 
-#RQ1
-def test_label_attack(file: pd.DataFrame) -> None: 
+
+# RQ1
+def test_label_attack(file: pd.DataFrame) -> None:
     """
     Tests label_attack on analysis.py
     """
@@ -12,8 +19,9 @@ def test_label_attack(file: pd.DataFrame) -> None:
     assert labeled.loc[0, 'Attack Type'] == 'Non-Attack'
     assert (labeled['Attack Type'] == 'Attack').sum() == 4
 
-#RQ2
-def test_spell_counts(file: pd.DataFrame) -> None: 
+
+# RQ2
+def test_spell_counts(file: pd.DataFrame) -> None:
     """
     Tests spell_counts on analysis.py
     """
@@ -21,13 +29,15 @@ def test_spell_counts(file: pd.DataFrame) -> None:
     assert counts[("Book 1: Philosopher's Stone", 'accio')] == 2
     assert counts[("Book 5: Order of the Phoenix", 'lumos')] == 1
 
-def test_unique_spells(file: pd.DataFrame) -> None: 
+
+def test_unique_spells(file: pd.DataFrame) -> None:
     """
     Tests unique_spells on analysis.py
     """
     unique = analysis.unique_spells(file)
     assert unique["Book 1: Philosopher's Stone"] == 2
     assert unique["Book 4: Goblet of Fire"] == 3
+
 
 def test_total_spells(file: pd.DataFrame) -> None:
     """
@@ -38,6 +48,7 @@ def test_total_spells(file: pd.DataFrame) -> None:
     assert total["Book 2: Chamber of Secrets"] == 2
     assert total.sum() == 12
 
+
 def test_spell_proportions(file: pd.DataFrame) -> None:
     """
     Tests spell_proportions on analysis.py
@@ -46,6 +57,7 @@ def test_spell_proportions(file: pd.DataFrame) -> None:
     assert proportions[('Book 4: Goblet of Fire', 'legilimens')] == 0.5
     assert proportions[('Book 2: Chamber of Secrets', 'accio')] == 0.5
 
+
 def test_entropy_score(file: pd.DataFrame) -> None:
     """
     Tests entropy_score on analysis.py
@@ -53,6 +65,7 @@ def test_entropy_score(file: pd.DataFrame) -> None:
     entropy = analysis.entropy_score(file)
     assert entropy['Book 5: Order of the Phoenix'] == 1.0
     assert entropy["Book 3: Prisoner of Azkaban"] == 0
+
 
 def test_attack_share_by_book(file: pd.DataFrame) -> None:
     """
@@ -63,16 +76,19 @@ def test_attack_share_by_book(file: pd.DataFrame) -> None:
     assert share["Book 3: Prisoner of Azkaban"] == 100
     assert share["Book 4: Goblet of Fire"] == 25
 
-def test_book_summary(file: pd.DataFrame) ->None:
+
+def test_book_summary(file: pd.DataFrame) -> None:
     """
     Tests book_summary on analysis.py
     """
     summary = analysis.book_summary(file)
-    assert summary.shape == (5,5)
+    assert summary.shape == (5, 5)
     assert summary.loc[3, 'Total Spells'] == 4
     assert summary.loc[3, 'Unique Spells'] == 3
     assert summary.loc[3, 'Attack Share'] == 25
 
+
+# RQ3
 def test_top_char_variety(file: pd.DataFrame) -> None:
     """
     Tests top_char_variety on analysis.py
@@ -80,6 +96,7 @@ def test_top_char_variety(file: pd.DataFrame) -> None:
     top = analysis.top_char_variety(file)
     assert top.loc[0, 'character'] == 'Michelle Kim'
     assert top.loc[0, 'House'] == 'Gryffindor'
+
 
 def test_spell_house_table(file: pd.DataFrame) -> None:
     """
